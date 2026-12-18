@@ -1,0 +1,11 @@
+{
+  "document_type": "aadhaar",
+  "fields": {
+    "name": "Rahul Kumar",
+    "date_of_birth": "15-08-1994",
+    "gender": "MALE",
+    "aadhaar_number": "0000 1111 2222",
+    "father_name": "Suresh Kumar",
+    "address": "123 Civil Lines, Lucknow, Uttar Pradesh 226001"
+  }
+}

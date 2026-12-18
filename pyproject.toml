@@ -1,0 +1,35 @@
+
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "edge-document-ai"
+version = "0.1.0"
+description = "Modular offline document intelligence SDK"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "LicenseRef-Proprietary"
+dependencies = []
+
+[project.optional-dependencies]
+tesseract = [
+    "pytesseract>=0.3.10",
+    "Pillow>=10.0"
+]
+
+paddleocr = [
+    "paddleocr>=3.3.2",
+    "paddlepaddle>=3.2.1",
+    "Pillow>=10.0"
+]
+
+dev = [
+    "pytest>=8.0"
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+edge_document_ai = ["ocr/native/*.swift"]
