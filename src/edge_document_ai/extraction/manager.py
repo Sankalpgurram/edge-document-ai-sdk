@@ -38,7 +38,14 @@ class ExtractionManager:
 
         return self.extractors[normalized_name]
 
-    def extract(self, name: str, text: str, document_type: str) -> dict:
+
+    def extract(
+        self,
+        name: str,
+        text: str,
+        document_type: str,
+        regions: list = None
+    ) -> dict:
 
         if not isinstance(text, str) or not text.strip():
             raise InvalidInputError("Extraction text must be non-empty")
@@ -49,7 +56,24 @@ class ExtractionManager:
         extractor = self.get_extractor(name)
 
         try:
-            result = extractor.extract(text, document_type.strip())
+            region_method = getattr(
+                extractor,
+                "extract_with_regions",
+                None
+            )
+
+            if callable(region_method) and regions is not None:
+                result = region_method(
+                    text,
+                    document_type.strip(),
+                    regions
+                )
+            else:
+                result = extractor.extract(
+                    text,
+                    document_type.strip()
+                )
+
         except Exception as error:
             raise ModelExecutionError(
                 f"Extractor '{name}' failed during execution"

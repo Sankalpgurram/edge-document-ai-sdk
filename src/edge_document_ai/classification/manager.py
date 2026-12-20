@@ -1,5 +1,6 @@
 
 import math
+from pathlib import Path
 
 from edge_document_ai.core.interfaces import DocumentClassifier
 from edge_document_ai.exceptions.errors import (
@@ -23,8 +24,10 @@ class ClassificationManager:
         if not isinstance(classifier, DocumentClassifier):
             raise TypeError("Classifier must implement DocumentClassifier")
 
-        normalized_name = name.strip().casefold()
-        self.classifiers[normalized_name] = classifier
+        if classifier.input_type not in ("text", "image"):
+            raise InvalidInputError("Classifier input_type must be text or image")
+
+        self.classifiers[name.strip().casefold()] = classifier
 
     def get_classifier(self, name: str) -> DocumentClassifier:
 
@@ -40,15 +43,36 @@ class ClassificationManager:
 
         return self.classifiers[normalized_name]
 
-    def classify(self, name: str, text: str) -> dict:
+    def classify(self, name: str, document) -> dict:
 
-        if not isinstance(text, str) or not text.strip():
-            raise InvalidInputError("Classification text must be non-empty")
+        if isinstance(document, str) and not document.strip():
+            raise InvalidInputError(
+                "Classification input must be non-empty"
+            )
 
         classifier = self.get_classifier(name)
 
+        if classifier.input_type == "text":
+            if not isinstance(document, str) or not document.strip():
+                raise InvalidInputError(
+                    "Classification text must be non-empty"
+                )
+
+        elif classifier.input_type == "image":
+            if not isinstance(document, (str, Path)):
+                raise InvalidInputError(
+                    "Image classification requires an image file path"
+                )
+
+            document = Path(document)
+
+            if not document.is_file():
+                raise InvalidInputError(
+                    f"Image file not found: {document}"
+                )
+
         try:
-            result = classifier.classify(text)
+            result = classifier.classify(document)
         except Exception as error:
             raise ModelExecutionError(
                 f"Classifier '{name}' failed during execution"
@@ -67,7 +91,9 @@ class ClassificationManager:
                 "Classifier must return a valid document_type"
             )
 
-        if isinstance(confidence, bool) or not isinstance(confidence, (int, float)):
+        if isinstance(confidence, bool) or not isinstance(
+            confidence, (int, float)
+        ):
             raise InvalidModelOutputError(
                 "Classifier confidence must be numeric"
             )

@@ -3,6 +3,7 @@ from edge_document_ai.classification.manager import ClassificationManager
 from edge_document_ai.extraction.manager import ExtractionManager
 from edge_document_ai.configuration.manager import DocumentConfigManager
 from edge_document_ai.verification.validator import DocumentValidator
+from edge_document_ai.validation.manager import FieldValidationManager
 from edge_document_ai.schemas.document import DocumentResult, ExtractedField, OCRResult
 from edge_document_ai.exceptions.errors import InvalidInputError
 
@@ -14,6 +15,7 @@ class DocumentAI:
         self.extraction_manager = ExtractionManager()
         self.validator = DocumentValidator()
         self.configuration_manager = DocumentConfigManager()
+        self.field_validation_manager = FieldValidationManager()
 
     def process(
         self,
@@ -82,11 +84,19 @@ class DocumentAI:
         extracted_data = self.extraction_manager.extract(
             extractor,
             ocr_result.full_text,
-            detected_document
+            detected_document,
+            regions=ocr_result.regions
+        )
+
+        invalid_fields = self.field_validation_manager.validate(
+            detected_document,
+            extracted_data
         )
 
         fields = {
-            name: ExtractedField(value=value)
+            name: ExtractedField(
+                value=None if name in invalid_fields else value
+            )
             for name, value in extracted_data.items()
         }
 
@@ -96,12 +106,19 @@ class DocumentAI:
             if field_name not in extracted_data
             or extracted_data[field_name] is None
             or not extracted_data[field_name].strip()
+            or field_name in invalid_fields
         ]
 
         if missing_fields:
+            reason = (
+                "field_validation_failed"
+                if any(name in invalid_fields for name in missing_fields)
+                else "extraction_incomplete"
+            )
+
             return DocumentResult(
                 status="rejected",
-                reason="extraction_incomplete",
+                reason=reason,
                 expected_document=expected_document,
                 detected_document=detected_document,
                 document_match=True,
@@ -109,7 +126,7 @@ class DocumentAI:
                 fields=fields,
                 missing_fields=missing_fields,
                 ocr_result=ocr_result,
-                message="Some required information could not be extracted. Please upload the document again."
+                message="Some required information is missing or invalid. Please upload the document again."
             )
 
         return DocumentResult(

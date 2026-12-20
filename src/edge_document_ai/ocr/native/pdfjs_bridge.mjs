@@ -1,7 +1,26 @@
 
 import fs from "node:fs";
 import { performance } from "node:perf_hooks";
-import * as pdfjsLib from "pdfjs-dist/legacy/build/pdf.mjs";
+import { createRequire } from "node:module";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const sdkRoot = path.resolve(
+    path.dirname(fileURLToPath(import.meta.url)),
+    "../../../.."
+);
+
+const runtimePath = process.env.EDGE_DOCUMENT_AI_PDFJS_RUNTIME
+    ? path.resolve(process.env.EDGE_DOCUMENT_AI_PDFJS_RUNTIME)
+    : path.join(sdkRoot, "runtime", "pdfjs");
+
+const require = createRequire(
+    path.join(runtimePath, "package.json")
+);
+
+const pdfjsLib = await import(
+    require.resolve("pdfjs-dist/legacy/build/pdf.mjs")
+);
 
 async function extractPDF(pdfPath) {
     const startTime = performance.now();
@@ -19,14 +38,12 @@ async function extractPDF(pdfPath) {
     });
 
     const pdf = await loadingTask.promise;
-
     const regions = [];
     const pageTexts = [];
 
     for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
         const page = await pdf.getPage(pageNumber);
         const content = await page.getTextContent();
-
         const pageItems = [];
 
         for (const item of content.items) {

@@ -1,0 +1,10 @@
+{
+  "name": "edge-document-ai-pdfjs-runtime",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Node.js runtime dependency for the Edge Document AI SDK PDF.js provider",
+  "type": "module",
+  "dependencies": {
+    "pdfjs-dist": "6.2.108"
+  }
+}

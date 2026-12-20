@@ -105,10 +105,26 @@ Tesseract is an optional integration and requires a separate system installation
 
 ## Installation
 
-Install the SDK from the project root:
+Install the core SDK:
 
 ```bash
 pip install .
+```
+
+Recommended installation with standard dependencies:
+
+```bash
+pip install ".[standard]"
+```
+
+Install specific optional integrations when needed:
+
+```bash
+pip install ".[tesseract]"
+pip install ".[paddleocr]"
+pip install ".[classification]"
+pip install ".[minilm]"
+pip install ".[mobilenet]"
 ```
 
 Install development dependencies:
@@ -117,17 +133,7 @@ Install development dependencies:
 pip install ".[dev]"
 ```
 
-Install with optional Tesseract support:
-
-```bash
-pip install ".[tesseract]"
-```
-
-Install all optional dependencies:
-
-```bash
-pip install ".[dev,tesseract]"
-```
+Tesseract also requires a separate system-level installation.
 
 ## Core Components
 

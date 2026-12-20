@@ -35,9 +35,9 @@ class PaddleOCREngine(OCRProvider):
             device=self.device,
             text_detection_model_name="PP-OCRv5_mobile_det",
             text_recognition_model_name=recognition_model,
-            use_doc_orientation_classify=False,
-            use_doc_unwarping=False,
-            use_textline_orientation=False
+            use_doc_orientation_classify=True,
+use_doc_unwarping=False,
+use_textline_orientation=True
         )
 
     def extract(self, document) -> OCRResult:
@@ -147,7 +147,7 @@ class PaddleOCREngine(OCRProvider):
 
         return OCRResult(
             engine="paddleocr",
-            full_text=" ".join(text_parts),
+            full_text="\n".join(text_parts),
             regions=regions,
             language=self.language,
             processing_time_ms=processing_time

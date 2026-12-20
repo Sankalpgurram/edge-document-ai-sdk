@@ -13,8 +13,10 @@ class OCRProvider(ABC):
 
 class DocumentClassifier(ABC):
 
+    input_type = "text"
+
     @abstractmethod
-    def classify(self, text: str) -> dict:
+    def classify(self, document) -> dict:
         pass
 
 
